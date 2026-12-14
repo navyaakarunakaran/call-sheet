@@ -32,6 +32,7 @@ function renderSheet() {
 
   $("sheet").innerHTML = `
     <div class="card sheet-head">
+    <div class="kicker">Pauly Jr Pictures</div>
       <h1>Call Sheet</h1>
       <div class="meta">${esc(fmtDate(d.date))}</div>
       <div class="meta">📍 ${esc(d.location || "Location not set")}</div>
