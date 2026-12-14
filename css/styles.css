@@ -96,6 +96,7 @@ li {
 }
 li b { color: var(--accent); }
 li button { border: 0; background: none; color: #ff6b6b; font-size: 1rem; padding: 4px 8px; cursor: pointer; }
+li button[data-edit-scene], li button[data-edit-cast] { color: var(--accent); }
 
 /* ---------- Call sheet view ---------- */
 .sheet-head { border-left: 4px solid var(--accent); }
