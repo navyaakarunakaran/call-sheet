@@ -19,6 +19,7 @@ function resetSceneForm() {
   $("scene-form").reset();
   $("scene-form").querySelector(".add").textContent = "Add scene";
 }
+
 function resetCastForm() {
   editingCast = null;
   $("cast-form").reset();
@@ -31,13 +32,19 @@ function renderLists() {
   $("scene-list").innerHTML = [...state.scenes].sort(byTime).map(s => `
     <li>
       <span><b>${esc(s.time)}</b> · Sc ${esc(s.num)} – ${esc(s.desc)}</span>
-      <button data-del-scene="${s.id}" aria-label="Delete scene">✕</button>
+      <span>
+        <button data-edit-scene="${s.id}" aria-label="Edit scene">✎</button>
+        <button data-del-scene="${s.id}" aria-label="Delete scene">✕</button>
+      </span>
     </li>`).join("");
 
   $("cast-list").innerHTML = [...state.cast].sort(byTime).map(c => `
     <li>
       <span><b>${esc(c.time)}</b> · ${esc(c.name)} as ${esc(c.character)}</span>
-      <button data-del-cast="${c.id}" aria-label="Delete cast member">✕</button>
+      <span>
+        <button data-edit-cast="${c.id}" aria-label="Edit cast member">✎</button>
+        <button data-del-cast="${c.id}" aria-label="Delete cast member">✕</button>
+      </span>
     </li>`).join("");
 }
 
@@ -47,7 +54,7 @@ function renderSheet() {
 
   $("sheet").innerHTML = `
     <div class="card sheet-head">
-    <div class="kicker">Pauly Jr Pictures</div>
+      <div class="kicker">Pauly Jr Pictures</div>
       <h1>Call Sheet</h1>
       <div class="meta">${esc(fmtDate(d.date))}</div>
       <div class="meta">📍 ${esc(d.location || "Location not set")}</div>
@@ -99,31 +106,59 @@ function showTab(name) {
 
 $("scene-form").addEventListener("submit", e => {
   e.preventDefault();
-  state.scenes.push({
-    id: crypto.randomUUID(),
+  const data = {
     num: $("s-num").value.trim(),
     desc: $("s-desc").value.trim(),
     time: $("s-time").value,
-  });
-  e.target.reset(); save(); renderLists();
+  };
+  if (editingScene) Object.assign(state.scenes.find(x => x.id === editingScene), data);
+  else state.scenes.push({ id: crypto.randomUUID(), ...data });
+  resetSceneForm(); save(); renderLists();
 });
 
 $("cast-form").addEventListener("submit", e => {
   e.preventDefault();
-  state.cast.push({
-    id: crypto.randomUUID(),
+  const data = {
     name: $("c-name").value.trim(),
     character: $("c-char").value.trim(),
     time: $("c-time").value,
-  });
-  e.target.reset(); save(); renderLists();
+  };
+  if (editingCast) Object.assign(state.cast.find(x => x.id === editingCast), data);
+  else state.cast.push({ id: crypto.randomUUID(), ...data });
+  resetCastForm(); save(); renderLists();
 });
 
 document.addEventListener("click", e => {
-  const s = e.target.dataset.delScene;
-  const c = e.target.dataset.delCast;
-  if (s) { state.scenes = state.scenes.filter(x => x.id !== s); save(); renderLists(); }
-  if (c) { state.cast = state.cast.filter(x => x.id !== c); save(); renderLists(); }
+  const { delScene, delCast, editScene, editCast } = e.target.dataset;
+
+  if (delScene) {
+    if (editingScene === delScene) resetSceneForm();
+    state.scenes = state.scenes.filter(x => x.id !== delScene);
+    save(); renderLists();
+  }
+  if (delCast) {
+    if (editingCast === delCast) resetCastForm();
+    state.cast = state.cast.filter(x => x.id !== delCast);
+    save(); renderLists();
+  }
+  if (editScene) {
+    const s = state.scenes.find(x => x.id === editScene);
+    $("s-num").value = s.num;
+    $("s-desc").value = s.desc;
+    $("s-time").value = s.time;
+    editingScene = editScene;
+    $("scene-form").querySelector(".add").textContent = "Save scene";
+    $("scene-form").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  if (editCast) {
+    const c = state.cast.find(x => x.id === editCast);
+    $("c-name").value = c.name;
+    $("c-char").value = c.character;
+    $("c-time").value = c.time;
+    editingCast = editCast;
+    $("cast-form").querySelector(".add").textContent = "Save cast member";
+    $("cast-form").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 });
 
 $("tab-edit").onclick = () => showTab("edit");
