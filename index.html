@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Call Sheet</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<main>
+  <div class="tabs">
+    <button id="tab-edit" class="active">Edit</button>
+    <button id="tab-sheet">Call sheet</button>
+  </div>
+
+  <section id="editor">
+    <div class="card">
+      <h2>Shoot day</h2>
+      <label for="date">Date</label>
+      <input id="date" type="date">
+      <label for="location">Location</label>
+      <input id="location" type="text" placeholder="e.g. Studio 4, Kochi">
+      <label for="call">General call time</label>
+      <input id="call" type="time">
+    </div>
+
+    <div class="card">
+      <h2>Scenes</h2>
+      <form id="scene-form">
+        <div class="row">
+          <div><label for="s-num">Scene #</label><input id="s-num" required placeholder="12A"></div>
+          <div><label for="s-time">Time</label><input id="s-time" type="time" required></div>
+        </div>
+        <label for="s-desc">Description</label>
+        <input id="s-desc" required placeholder="INT. KITCHEN - Argument at breakfast">
+        <button class="add" type="submit">Add scene</button>
+      </form>
+      <ul id="scene-list"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Cast</h2>
+      <form id="cast-form">
+        <label for="c-name">Name</label>
+        <input id="c-name" required>
+        <div class="row">
+          <div><label for="c-char">Character</label><input id="c-char" required></div>
+          <div><label for="c-time">Call time</label><input id="c-time" type="time" required></div>
+        </div>
+        <button class="add" type="submit">Add cast member</button>
+      </form>
+      <ul id="cast-list"></ul>
+    </div>
+  </section>
+
+  <section id="sheet" class="hidden"></section>
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
