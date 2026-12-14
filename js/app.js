@@ -10,6 +10,21 @@ catch { state = emptyState(); }
 const $ = id => document.getElementById(id);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
+// Which entry is being edited (null = adding a new one)
+let editingScene = null;
+let editingCast = null;
+
+function resetSceneForm() {
+  editingScene = null;
+  $("scene-form").reset();
+  $("scene-form").querySelector(".add").textContent = "Add scene";
+}
+function resetCastForm() {
+  editingCast = null;
+  $("cast-form").reset();
+  $("cast-form").querySelector(".add").textContent = "Add cast member";
+}
+
 /* ---------- Rendering ---------- */
 
 function renderLists() {
